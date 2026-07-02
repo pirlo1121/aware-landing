@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Suscribirse" description="Únete a nuestra comunidad de lectores.">
+  <div class="auth-container">
+    <div class="auth-header">
+      <span class="material-symbols-outlined" style="font-size:48px;color:var(--secondary);margin-bottom:1rem;display:block;">mark_email_unread</span>
+      <h1>MindMirror Boletín</h1>
+      <p style="color:var(--on-surface-variant);font-size:1rem;margin-top:0.5rem;">
+        Únete a la comunidad de lectores dedicados al desarrollo filosófico y personal.
+      </p>
+    </div>
+
+    <div id="subscribe-success" style="display:none;">
+      <div class="alert alert-success" role="status" style="text-align:center;justify-content:center;flex-direction:column;padding:2rem;">
+        <span class="material-symbols-outlined" style="font-size:48px;margin-bottom:0.5rem;">check_circle</span>
+        <h3 style="margin-bottom:0.5rem;color:#0f5132;">¡Suscripción Completada!</h3>
+        <p style="color:#0f5132;" id="success-message"></p>
+        <a href="/" class="btn btn-primary" style="margin-top:1.5rem;">Volver al Inicio</a>
+      </div>
+    </div>
+
+    <form id="subscribe-form" class="form-card">
+      <div id="form-error" style="display:none;" class="alert alert-error" role="alert">
+        <span class="material-symbols-outlined">error</span>
+        <span id="error-text"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="subscribe-name" class="form-label">Nombre Completo</label>
+        <input id="subscribe-name" type="text" class="form-control" placeholder="Escribe tu nombre" required />
+      </div>
+
+      <div class="form-group">
+        <label for="subscribe-email" class="form-label">Correo Electrónico</label>
+        <input id="subscribe-email" type="email" class="form-control" placeholder="ejemplo@correo.com" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:1rem;" id="submit-btn">
+        <span class="material-symbols-outlined" style="font-size:20px;">mail</span>
+        Suscribirse al boletín
+      </button>
+
+      <p style="font-size:0.75rem;text-align:center;color:var(--on-surface-variant);margin-top:1.5rem;line-height:1.4;">
+        Enviamos un correo por semana. No compartimos tus datos con terceros. Puedes darte de baja cuando quieras.
+      </p>
+    </form>
+  </div>
+
+  <script>
+    (function() {
+      const form = document.getElementById('subscribe-form');
+      const successDiv = document.getElementById('subscribe-success');
+      const successMsg = document.getElementById('success-message');
+      const errorDiv = document.getElementById('form-error');
+      const errorText = document.getElementById('error-text');
+      const submitBtn = document.getElementById('submit-btn');
+      const nameInput = document.getElementById('subscribe-name');
+      const emailInput = document.getElementById('subscribe-email');
+
+      form?.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        errorDiv.style.display = 'none';
+
+        const name = nameInput?.value.trim();
+        const email = emailInput?.value.trim();
+        if (!name || !email) return;
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:20px;">mail</span> Suscribiendo...';
+
+        try {
+          const res = await fetch('https://ejemplo94.duckdns.org/api/subscribers', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email }),
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            form.style.display = 'none';
+            successDiv.style.display = 'block';
+            successMsg.textContent = data?.message || 'Gracias por suscribirte.';
+          } else {
+            const msg = Array.isArray(data?.error) ? data.error.join(', ') : (data?.error || 'Error al suscribir.');
+            errorText.textContent = msg;
+            errorDiv.style.display = 'flex';
+          }
+        } catch {
+          errorText.textContent = 'Error de conexión. Intenta de nuevo.';
+          errorDiv.style.display = 'flex';
+        }
+
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:20px;">mail</span> Suscribirse al boletín';
+      });
+    })();
+  </script>
+</BaseLayout>

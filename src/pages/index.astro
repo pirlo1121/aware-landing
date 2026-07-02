@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../lib/api';
+
+const posts = await getPosts();
+const featured = posts.data[0] ?? null;
+const latest = posts.data.slice(1, 4);
+---
+
+<BaseLayout title="Reflections & Insights" description="Explorations of the human condition, psychology, and philosophy.">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Reflections & Insights</h1>
+        <p style="font-size:1rem;color:var(--on-surface-variant);margin-top:0.25rem;">
+          Explorations of the human condition, psychology, and philosophy.
+        </p>
+      </div>
+    </div>
+
+    {posts.data.length === 0 && (
+      <div style="text-align:center;padding:6rem 0;background:var(--surface-container-lowest);border-radius:var(--radius-lg);box-shadow:var(--shadow-low);">
+        <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">article</span>
+        <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">No hay posts publicados</h3>
+        <p style="color:var(--on-surface-variant);">Vuelve más tarde para leer nuevos artículos.</p>
+      </div>
+    )}
+
+    {featured && (
+      <section class="hero-section animate-in">
+        <a href={`/posts/${featured.slug}`} class="hero-image-wrapper">
+          <img class="hero-image" src={featured.coverImage || ''} alt={featured.title} fetchpriority="high" />
+          <div class="hero-image-overlay"></div>
+        </a>
+        <div class="hero-content">
+          <div class="hero-badges">
+            <span class="badge badge-secondary">Destacado</span>
+          </div>
+          <h2 class="hero-title">
+            <a href={`/posts/${featured.slug}`}>{featured.title}</a>
+          </h2>
+          <p class="hero-excerpt">
+            {featured.excerpt || 'Descubre esta profunda reflexión del autor sobre la condición humana y la mente.'}
+          </p>
+          <div class="hero-meta">
+            <div class="hero-author-avatar">
+              {featured.author.name.charAt(0).toUpperCase()}
+            </div>
+            <div class="hero-author-info">
+              <p class="hero-author-name">{featured.author.name}</p>
+              <p class="hero-author-date">{featured.publishedAt ? new Date(featured.publishedAt).toLocaleDateString('es') : new Date(featured.createdAt).toLocaleDateString('es')}</p>
+            </div>
+            <a href={`/posts/${featured.slug}`} class="btn btn-primary" style="margin-left:auto;">Leer</a>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {latest.length > 0 && (
+      <>
+        <div style="margin-bottom:2rem;border-bottom:1px solid rgba(197,198,206,0.2);padding-bottom:1rem;">
+          <h2 style="font-family:var(--font-display);font-size:1.75rem;color:var(--primary);">Últimos Artículos</h2>
+        </div>
+
+        <div class="grid-bento section-gap">
+          {latest.map((post) => (
+            <article class="card animate-in">
+              <a href={`/posts/${post.slug}`} class="card-image-wrapper">
+                <img class="card-image" src={post.coverImage || ''} alt={post.title} loading="lazy" />
+                <span class="card-badge">{post.tags?.[0] || 'Reflexión'}</span>
+              </a>
+              <div class="card-body">
+                <h3 class="card-title">
+                  <a href={`/posts/${post.slug}`}>{post.title}</a>
+                </h3>
+                <p class="card-excerpt">
+                  {post.excerpt || 'Una exploración a fondo sobre nuevos conceptos del ser, de la mente y de la psicología moderna.'}
+                </p>
+                <div class="card-meta">
+                  <span>
+                    <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;">person</span>
+                    {' '}{post.author.name}
+                  </span>
+                  <span>{post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('es') : new Date(post.createdAt).toLocaleDateString('es')}</span>
+                </div>
+                <a href={`/posts/${post.slug}`} class="btn btn-primary btn-sm" style="width:100%;margin-top:0.75rem;">
+                  Leer artículo completo
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </>
+    )}
+
+    {posts.data.length > 4 && (
+      <div style="text-align:center;margin:2.5rem;">
+        <a href="/all" class="btn btn-dark btn-lg">
+          <span class="material-symbols-outlined">grid_view</span> Ver todos los artículos
+        </a>
+      </div>
+    )}
+
+    <section class="quote-section section-gap">
+      <span class="material-symbols-outlined" style="font-size:48px;color:var(--tertiary-fixed);margin-bottom:1.5rem;display:block;">format_quote</span>
+      <blockquote>"La vida no examinada no vale la pena ser vivida. Conócete a ti mismo y descubrirás el universo y a los dioses."</blockquote>
+      <cite>— Sócrates</cite>
+    </section>
+
+    <section class="newsletter-card section-gap">
+      <div class="newsletter-info">
+        <h2>Profundidad en tu bandeja de entrada.</h2>
+        <p style="font-size:1rem;color:var(--on-secondary-fixed);opacity:0.85;">
+          Únete a nuestra comunidad de lectores y recibe semanalmente nuestras reflexiones sobre psicología y significado. Sin ruido, solo ideas puras.
+        </p>
+      </div>
+      <div class="newsletter-form-wrapper">
+        <a href="/subscribe" class="btn btn-dark btn-lg" style="width:100%;display:flex;align-items:center;justify-content:center;gap:0.5rem;">
+          <span class="material-symbols-outlined">mail</span> Suscribirse al boletín
+        </a>
+        <p style="font-size:0.75rem;margin-top:1rem;opacity:0.8;text-align:center;color:var(--on-secondary-fixed);">
+          Respetamos tu privacidad. Puedes darte de baja en cualquier momento.
+        </p>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
