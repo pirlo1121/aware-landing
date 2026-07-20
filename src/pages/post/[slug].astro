@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, getPostBySlug } from '../../lib/api';
+import { renderContentBlocks } from '../../lib/renderContent';
+import type { Post } from '../../lib/api';
+
+export async function getStaticPaths() {
+  const { data: summaries } = await getPosts();
+  const fullPosts = await Promise.all(summaries.map((summary) => getPostBySlug(summary.slug)));
+
+  return fullPosts.map(({ data: post }) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const contentHtml = renderContentBlocks(post.content);
+---
+
+<BaseLayout title={post.title} description={post.excerpt || post.title}>
+  <div class="article-container" style="padding-top:2rem;">
+    <a href="/all/" class="back-link">
+      <span class="material-symbols-outlined">arrow_back</span> Volver a los artículos
+    </a>
+
+    <article>
+      <header class="article-header">
+        <h1 class="article-title">{post.title}</h1>
+        {post.excerpt && (
+          <p style="font-family:var(--font-body);font-size:1.05rem;line-height:1.6;color:var(--on-surface-variant);max-width:600px;margin:0.75rem auto 1.5rem;">
+            {post.excerpt}
+          </p>
+        )}
+      </header>
+
+      {post.coverImage ? (
+        <img class="article-cover-img" src={post.coverImage} alt={post.title} loading="eager" fetchpriority="high" />
+      ) : (
+        <div class="article-cover-placeholder">
+          <span class="material-symbols-outlined" style="font-size:64px;opacity:0.3;">auto_stories</span>
+        </div>
+      )}
+
+      <div class="article-content" set:html={contentHtml} />
+    </article>
+  </div>
+</BaseLayout>

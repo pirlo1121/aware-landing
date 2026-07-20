@@ -1,5 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPosts } from '../lib/api';
+
+const { data: posts } = await getPosts();
+
+const featured = posts[0];
+const latest = posts.slice(1, 4);
+const hasMore = posts.length > 4;
+
+const heroHref = featured ? `/post/${encodeURIComponent(featured.slug)}/` : '#';
+const heroDate = featured
+  ? new Date(featured.publishedAt || featured.createdAt).toLocaleDateString('es')
+  : '';
 ---
 
 <BaseLayout title="Reflections & Insights" description="Explorations of the human condition, psychology, and philosophy.">
@@ -13,59 +26,66 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
     </div>
 
-    <div id="posts-loading" style="text-align:center;padding:6rem 0;">
-      <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">hourglass_empty</span>
-      <p style="color:var(--on-surface-variant);">Cargando artículos...</p>
-    </div>
+    {posts.length === 0 && (
+      <div style="text-align:center;padding:6rem 0;background:var(--surface-container-lowest);border-radius:var(--radius-lg);box-shadow:var(--shadow-low);">
+        <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">article</span>
+        <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">No hay posts publicados</h3>
+        <p style="color:var(--on-surface-variant);">Vuelve más tarde para leer nuevos artículos.</p>
+      </div>
+    )}
 
-    <div id="posts-error" style="display:none;text-align:center;padding:6rem 0;background:var(--surface-container-lowest);border-radius:var(--radius-lg);box-shadow:var(--shadow-low);">
-      <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">error</span>
-      <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">No se pudieron cargar los artículos</h3>
-      <p style="color:var(--on-surface-variant);">Intenta de nuevo más tarde.</p>
-    </div>
-
-    <div id="posts-empty" style="display:none;text-align:center;padding:6rem 0;background:var(--surface-container-lowest);border-radius:var(--radius-lg);box-shadow:var(--shadow-low);">
-      <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">article</span>
-      <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">No hay posts publicados</h3>
-      <p style="color:var(--on-surface-variant);">Vuelve más tarde para leer nuevos artículos.</p>
-    </div>
-
-    <section id="hero-section" class="hero-section animate-in" style="display:none;">
-      <a id="hero-image-link" href="#" class="hero-image-wrapper">
-        <img id="hero-image" class="hero-image" src="" alt="" fetchpriority="high" />
-        <div class="hero-image-overlay"></div>
-      </a>
-      <div class="hero-content">
-        <div class="hero-badges">
-          <span class="badge badge-secondary">Destacado</span>
-        </div>
-        <h2 class="hero-title">
-          <a id="hero-title-link" href="#"></a>
-        </h2>
-        <p class="hero-excerpt" id="hero-excerpt"></p>
-        <div class="hero-meta">
-          <div class="hero-author-avatar" id="hero-author-avatar"></div>
-          <div class="hero-author-info">
-            <p class="hero-author-name" id="hero-author-name"></p>
-            <p class="hero-author-date" id="hero-author-date"></p>
+    {featured && (
+      <section class="hero-section animate-in">
+        <a href={heroHref} class="hero-image-wrapper">
+          <img
+            class="hero-image"
+            src={featured.coverImage || ''}
+            alt={featured.title}
+            fetchpriority="high"
+            loading="eager"
+          />
+          <div class="hero-image-overlay"></div>
+        </a>
+        <div class="hero-content">
+          <div class="hero-badges">
+            <span class="badge badge-secondary">Destacado</span>
           </div>
-          <a id="hero-read-link" href="#" class="btn btn-primary" style="margin-left:auto;">Leer</a>
+          <h2 class="hero-title">
+            <a href={heroHref}>{featured.title}</a>
+          </h2>
+          <p class="hero-excerpt">
+            {featured.excerpt || 'Descubre esta profunda reflexión del autor sobre la condición humana y la mente.'}
+          </p>
+          <div class="hero-meta">
+            <div class="hero-author-avatar">{featured.author.name.charAt(0).toUpperCase()}</div>
+            <div class="hero-author-info">
+              <p class="hero-author-name">{featured.author.name}</p>
+              <p class="hero-author-date">{heroDate}</p>
+            </div>
+            <a href={heroHref} class="btn btn-primary" style="margin-left:auto;">Leer</a>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {latest.length > 0 && (
+      <div>
+        <div style="margin-bottom:2rem;border-bottom:1px solid rgba(197,198,206,0.2);padding-bottom:1rem;">
+          <h2 style="font-family:var(--font-display);font-size:1.75rem;color:var(--primary);">Últimos Artículos</h2>
+        </div>
+        <div class="grid-bento section-gap">
+          {latest.map((post) => <PostCard post={post} />)}
         </div>
       </div>
-    </section>
+    )}
 
-    <div id="latest-section" style="display:none;">
-      <div style="margin-bottom:2rem;border-bottom:1px solid rgba(197,198,206,0.2);padding-bottom:1rem;">
-        <h2 style="font-family:var(--font-display);font-size:1.75rem;color:var(--primary);">Últimos Artículos</h2>
+    {hasMore && (
+      <div style="text-align:center;margin:2.5rem;">
+        <a href="/all/" class="btn btn-dark btn-lg">
+          <span class="material-symbols-outlined">grid_view</span> Ver todos los artículos
+        </a>
       </div>
-      <div class="grid-bento section-gap" id="latest-grid"></div>
-    </div>
-
-    <div id="view-all-wrapper" style="display:none;text-align:center;margin:2.5rem;">
-      <a href="/all/" class="btn btn-dark btn-lg">
-        <span class="material-symbols-outlined">grid_view</span> Ver todos los artículos
-      </a>
-    </div>
+    )}
 
     <section class="quote-section section-gap">
       <span class="material-symbols-outlined" style="font-size:48px;color:var(--tertiary-fixed);margin-bottom:1.5rem;display:block;">format_quote</span>
@@ -91,77 +111,3 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </section>
   </div>
 </BaseLayout>
-
-<script>
-  import { getPosts } from '../lib/api';
-  import { createPostCard } from '../lib/postCard';
-  import type { PostSummary } from '../lib/api';
-
-  function formatDate(post: PostSummary): string {
-    const date = post.publishedAt || post.createdAt;
-    return new Date(date).toLocaleDateString('es');
-  }
-
-  function fillHero(post: PostSummary) {
-    const href = `/post/?slug=${encodeURIComponent(post.slug)}`;
-
-    (document.getElementById('hero-image-link') as HTMLAnchorElement).href = href;
-    const heroImg = document.getElementById('hero-image') as HTMLImageElement;
-    heroImg.src = post.coverImage || '';
-    heroImg.alt = post.title;
-
-    const titleLink = document.getElementById('hero-title-link') as HTMLAnchorElement;
-    titleLink.href = href;
-    titleLink.textContent = post.title;
-
-    const excerptEl = document.getElementById('hero-excerpt');
-    if (excerptEl) excerptEl.textContent = post.excerpt || 'Descubre esta profunda reflexión del autor sobre la condición humana y la mente.';
-
-    const avatarEl = document.getElementById('hero-author-avatar');
-    if (avatarEl) avatarEl.textContent = post.author.name.charAt(0).toUpperCase();
-
-    const nameEl = document.getElementById('hero-author-name');
-    if (nameEl) nameEl.textContent = post.author.name;
-
-    const dateEl = document.getElementById('hero-author-date');
-    if (dateEl) dateEl.textContent = formatDate(post);
-
-    (document.getElementById('hero-read-link') as HTMLAnchorElement).href = href;
-
-    document.getElementById('hero-section')?.style.setProperty('display', 'flex');
-  }
-
-  (async function () {
-    const loadingEl = document.getElementById('posts-loading');
-    const errorEl = document.getElementById('posts-error');
-    const emptyEl = document.getElementById('posts-empty');
-
-    try {
-      const posts = await getPosts();
-      loadingEl?.style.setProperty('display', 'none');
-
-      if (posts.data.length === 0) {
-        emptyEl?.style.setProperty('display', 'block');
-        return;
-      }
-
-      const featured = posts.data[0];
-      const latest = posts.data.slice(1, 4);
-
-      fillHero(featured);
-
-      if (latest.length > 0) {
-        const latestGrid = document.getElementById('latest-grid');
-        latest.forEach((post) => latestGrid?.appendChild(createPostCard(post)));
-        document.getElementById('latest-section')?.style.setProperty('display', 'block');
-      }
-
-      if (posts.data.length > 4) {
-        document.getElementById('view-all-wrapper')?.style.setProperty('display', 'block');
-      }
-    } catch {
-      loadingEl?.style.setProperty('display', 'none');
-      errorEl?.style.setProperty('display', 'block');
-    }
-  })();
-</script>

@@ -2,95 +2,13 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Artículo" description="Cargando artículo...">
-  <div class="article-container" style="padding-top:2rem;">
-    <a href="/all/" class="back-link">
-      <span class="material-symbols-outlined">arrow_back</span> Volver a los artículos
-    </a>
-
-    <div id="post-loading" style="text-align:center;padding:4rem 0;">
-      <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);">hourglass_empty</span>
-      <p style="color:var(--on-surface-variant);margin-top:1rem;">Cargando artículo...</p>
-    </div>
-
-    <div id="post-error" style="display:none;text-align:center;padding:4rem 0;">
-      <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);">search_off</span>
-      <h1 style="font-size:1.5rem;margin:1rem 0 0.5rem;">Artículo no encontrado</h1>
-      <p style="color:var(--on-surface-variant);margin-bottom:1.5rem;">El contenido que buscas no existe o fue movido.</p>
-      <a href="/all/" class="btn btn-primary">Ver todos los artículos</a>
-    </div>
-
-    <article id="post-article" style="display:none;">
-      <header class="article-header">
-        <h1 class="article-title" id="post-title"></h1>
-        <p id="post-excerpt" style="display:none;font-family:var(--font-body);font-size:1.05rem;line-height:1.6;color:var(--on-surface-variant);max-width:600px;margin:0.75rem auto 1.5rem;"></p>
-      </header>
-
-      <img id="post-cover" class="article-cover-img" alt="" loading="lazy" style="display:none;" />
-      <div id="post-cover-placeholder" class="article-cover-placeholder" style="display:none;">
-        <span class="material-symbols-outlined" style="font-size:64px;opacity:0.3;">auto_stories</span>
-      </div>
-
-      <div class="article-content" id="post-content"></div>
-    </article>
+<BaseLayout title="Redirigiendo…" description="Redirigiendo al artículo.">
+  <div style="text-align:center;padding:6rem 1rem;">
+    <p style="color:var(--on-surface-variant);">Redirigiendo al artículo…</p>
   </div>
 </BaseLayout>
 
 <script>
-  import { ApiError, getPostBySlug } from '../../lib/api';
-  import { renderContentBlocks } from '../../lib/renderContent';
-
-  (async function () {
-    const loadingEl = document.getElementById('post-loading');
-    const errorEl = document.getElementById('post-error');
-    const articleEl = document.getElementById('post-article');
-
-    const slug = new URLSearchParams(window.location.search).get('slug');
-    if (!slug) {
-      loadingEl?.style.setProperty('display', 'none');
-      errorEl?.style.setProperty('display', 'block');
-      return;
-    }
-
-    try {
-      const { data: post } = await getPostBySlug(slug);
-
-      document.title = `${post.title} — MindMirror`;
-      document.querySelector('meta[name="description"]')?.setAttribute('content', post.excerpt || '');
-
-      const titleEl = document.getElementById('post-title');
-      if (titleEl) titleEl.textContent = post.title;
-
-      if (post.excerpt) {
-        const excerptEl = document.getElementById('post-excerpt');
-        if (excerptEl) {
-          excerptEl.textContent = post.excerpt;
-          excerptEl.style.display = 'block';
-        }
-      }
-
-      if (post.coverImage) {
-        const coverImg = document.getElementById('post-cover') as HTMLImageElement | null;
-        if (coverImg) {
-          coverImg.src = post.coverImage;
-          coverImg.alt = post.title;
-          coverImg.style.display = 'block';
-        }
-      } else {
-        document.getElementById('post-cover-placeholder')?.style.setProperty('display', 'flex');
-      }
-
-      const contentEl = document.getElementById('post-content');
-      if (contentEl) contentEl.innerHTML = renderContentBlocks(post.content);
-
-      loadingEl?.style.setProperty('display', 'none');
-      if (articleEl) articleEl.style.display = 'block';
-    } catch (err) {
-      loadingEl?.style.setProperty('display', 'none');
-      errorEl?.style.setProperty('display', 'block');
-      if (!(err instanceof ApiError)) {
-        console.error(err);
-      }
-    }
-  })();
+  const slug = new URLSearchParams(window.location.search).get('slug');
+  window.location.replace(slug ? `/post/${encodeURIComponent(slug)}/` : '/all/');
 </script>

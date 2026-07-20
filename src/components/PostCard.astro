@@ -1,0 +1,29 @@
+---
+import type { PostSummary } from '../lib/api';
+
+interface Props {
+  post: PostSummary;
+}
+
+const { post } = Astro.props;
+const href = `/post/${encodeURIComponent(post.slug)}/`;
+const date = new Date(post.publishedAt || post.createdAt).toLocaleDateString('es');
+---
+
+<article class="card animate-in">
+  <a href={href} class="card-image-wrapper">
+    <img class="card-image" src={post.coverImage || ''} alt={post.title} loading="lazy" />
+    <span class="card-badge">{post.tags?.[0] || 'Reflexión'}</span>
+  </a>
+  <div class="card-body">
+    <h3 class="card-title"><a href={href}>{post.title}</a></h3>
+    <p class="card-excerpt">
+      {post.excerpt || 'Una exploración a fondo sobre nuevos conceptos del ser, de la mente y de la psicología moderna.'}
+    </p>
+    <div class="card-meta">
+      <span><span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;">person</span> {post.author.name}</span>
+      <span>{date}</span>
+    </div>
+    <a href={href} class="btn btn-primary btn-sm" style="width:100%;margin-top:0.75rem;">Leer artículo completo</a>
+  </div>
+</article>

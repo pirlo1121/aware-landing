@@ -1,5 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPosts } from '../lib/api';
+
+const { data: posts } = await getPosts();
 ---
 
 <BaseLayout title="Todos los Artículos" description="Explora todas las reflexiones, análisis y escritos.">
@@ -8,50 +12,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <h1 class="page-title">Todos los Artículos</h1>
     </div>
 
-    <div id="posts-loading" style="text-align:center;padding:6rem 0;">
-      <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">hourglass_empty</span>
-      <p style="color:var(--on-surface-variant);">Cargando artículos...</p>
-    </div>
-
-    <div id="posts-error" style="display:none;text-align:center;padding:6rem 0;">
-      <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">error</span>
-      <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">No se pudieron cargar los artículos</h3>
-      <p style="color:var(--on-surface-variant);">Intenta de nuevo más tarde.</p>
-    </div>
-
-    <div id="posts-empty" style="display:none;text-align:center;padding:6rem 0;">
-      <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">article</span>
-      <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">No hay artículos publicados</h3>
-    </div>
-
-    <div class="grid-bento section-gap" id="posts-grid" style="display:none;"></div>
+    {posts.length === 0 ? (
+      <div style="text-align:center;padding:6rem 0;">
+        <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">article</span>
+        <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">No hay artículos publicados</h3>
+      </div>
+    ) : (
+      <div class="grid-bento section-gap">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    )}
   </div>
 </BaseLayout>
-
-<script>
-  import { getPosts } from '../lib/api';
-  import { createPostCard } from '../lib/postCard';
-
-  (async function () {
-    const loadingEl = document.getElementById('posts-loading');
-    const errorEl = document.getElementById('posts-error');
-    const emptyEl = document.getElementById('posts-empty');
-    const gridEl = document.getElementById('posts-grid');
-
-    try {
-      const posts = await getPosts();
-      loadingEl?.style.setProperty('display', 'none');
-
-      if (posts.data.length === 0) {
-        emptyEl?.style.setProperty('display', 'block');
-        return;
-      }
-
-      posts.data.forEach((post) => gridEl?.appendChild(createPostCard(post)));
-      gridEl?.style.setProperty('display', 'grid');
-    } catch {
-      loadingEl?.style.setProperty('display', 'none');
-      errorEl?.style.setProperty('display', 'block');
-    }
-  })();
-</script>
