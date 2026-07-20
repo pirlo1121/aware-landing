@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import type { PostSummary } from '../lib/api';
 
 interface Props {
@@ -12,7 +13,18 @@ const date = new Date(post.publishedAt || post.createdAt).toLocaleDateString('es
 
 <article class="card animate-in">
   <a href={href} class="card-image-wrapper">
-    <img class="card-image" src={post.coverImage || ''} alt={post.title} loading="lazy" />
+    {post.coverImage && (
+      <Image
+        class="card-image"
+        src={post.coverImage}
+        alt={post.title}
+        width={480}
+        height={300}
+        loading="lazy"
+        format="webp"
+        quality={70}
+      />
+    )}
     <span class="card-badge">{post.tags?.[0] || 'Reflexión'}</span>
   </a>
   <div class="card-body">

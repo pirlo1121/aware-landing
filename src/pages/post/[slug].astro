@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPosts, getPostBySlug } from '../../lib/api';
 import { renderContentBlocks } from '../../lib/renderContent';
@@ -39,7 +40,17 @@ const contentHtml = renderContentBlocks(post.content);
       </header>
 
       {post.coverImage ? (
-        <img class="article-cover-img" src={post.coverImage} alt={post.title} loading="eager" fetchpriority="high" />
+        <Image
+          class="article-cover-img"
+          src={post.coverImage}
+          alt={post.title}
+          width={720}
+          height={420}
+          loading="eager"
+          fetchpriority="high"
+          format="webp"
+          quality={70}
+        />
       ) : (
         <div class="article-cover-placeholder">
           <span class="material-symbols-outlined" style="font-size:64px;opacity:0.3;">auto_stories</span>
