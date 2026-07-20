@@ -1,8 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getPosts } from '../lib/api';
-
-const posts = await getPosts();
 ---
 
 <BaseLayout title="Todos los Artículos" description="Explora todas las reflexiones, análisis y escritos.">
@@ -11,40 +8,50 @@ const posts = await getPosts();
       <h1 class="page-title">Todos los Artículos</h1>
     </div>
 
-    {posts.data.length === 0 && (
-      <div style="text-align:center;padding:6rem 0;">
-        <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">article</span>
-        <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">No hay artículos publicados</h3>
-      </div>
-    )}
-
-    <div class="grid-bento section-gap">
-      {posts.data.map((post) => (
-        <article class="card">
-          <a href={`/posts/${post.slug}`} class="card-image-wrapper">
-            <img class="card-image" src={post.coverImage || ''} alt={post.title} loading="lazy" />
-            <span class="card-badge">{post.tags?.[0] || 'Reflexión'}</span>
-          </a>
-          <div class="card-body">
-            <h3 class="card-title">
-              <a href={`/posts/${post.slug}`}>{post.title}</a>
-            </h3>
-            <p class="card-excerpt">
-              {post.excerpt || 'Una exploración a fondo sobre nuevos conceptos del ser, de la mente y de la psicología moderna.'}
-            </p>
-            <div class="card-meta">
-              <span>
-                <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;">person</span>
-                {' '}{post.author.name}
-              </span>
-              <span>{post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('es') : new Date(post.createdAt).toLocaleDateString('es')}</span>
-            </div>
-            <a href={`/posts/${post.slug}`} class="btn btn-primary btn-sm" style="width:100%;margin-top:0.75rem;">
-              Leer artículo completo
-            </a>
-          </div>
-        </article>
-      ))}
+    <div id="posts-loading" style="text-align:center;padding:6rem 0;">
+      <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">hourglass_empty</span>
+      <p style="color:var(--on-surface-variant);">Cargando artículos...</p>
     </div>
+
+    <div id="posts-error" style="display:none;text-align:center;padding:6rem 0;">
+      <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">error</span>
+      <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">No se pudieron cargar los artículos</h3>
+      <p style="color:var(--on-surface-variant);">Intenta de nuevo más tarde.</p>
+    </div>
+
+    <div id="posts-empty" style="display:none;text-align:center;padding:6rem 0;">
+      <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">article</span>
+      <h3 style="font-size:1.5rem;margin-bottom:0.5rem;">No hay artículos publicados</h3>
+    </div>
+
+    <div class="grid-bento section-gap" id="posts-grid" style="display:none;"></div>
   </div>
 </BaseLayout>
+
+<script>
+  import { getPosts } from '../lib/api';
+  import { createPostCard } from '../lib/postCard';
+
+  (async function () {
+    const loadingEl = document.getElementById('posts-loading');
+    const errorEl = document.getElementById('posts-error');
+    const emptyEl = document.getElementById('posts-empty');
+    const gridEl = document.getElementById('posts-grid');
+
+    try {
+      const posts = await getPosts();
+      loadingEl?.style.setProperty('display', 'none');
+
+      if (posts.data.length === 0) {
+        emptyEl?.style.setProperty('display', 'block');
+        return;
+      }
+
+      posts.data.forEach((post) => gridEl?.appendChild(createPostCard(post)));
+      gridEl?.style.setProperty('display', 'grid');
+    } catch {
+      loadingEl?.style.setProperty('display', 'none');
+      errorEl?.style.setProperty('display', 'block');
+    }
+  })();
+</script>

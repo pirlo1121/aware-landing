@@ -1,4 +1,13 @@
-const API_BASE_URL = 'https://ejemplo94.duckdns.org/api';
+const API_BASE_URL = import.meta.env.PUBLIC_API_URL;
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -77,7 +86,7 @@ async function fetchApi<T>(path: string, options?: RequestInit): Promise<T> {
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     const msg = Array.isArray(body?.error) ? body.error.join(', ') : (body?.error ?? `Error ${res.status}`);
-    throw new Error(msg);
+    throw new ApiError(msg, res.status);
   }
   return res.json();
 }

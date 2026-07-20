@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+Astro.response.status = 404;
+---
+
+<BaseLayout title="Página no encontrada" description="La página que buscas no existe.">
+  <div class="container" style="text-align:center;padding:6rem 0;">
+    <span class="material-symbols-outlined" style="font-size:48px;color:var(--outline-variant);margin-bottom:1rem;display:block;">search_off</span>
+    <h1 style="font-size:2rem;margin-bottom:0.5rem;">Página no encontrada</h1>
+    <p style="color:var(--on-surface-variant);margin-bottom:2rem;">El contenido que buscas no existe o fue movido.</p>
+    <a href="/" class="btn btn-primary btn-lg">Volver al inicio</a>
+  </div>
+</BaseLayout>

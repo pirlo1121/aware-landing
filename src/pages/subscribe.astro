@@ -71,7 +71,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         submitBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:20px;">mail</span> Suscribiendo...';
 
         try {
-          const res = await fetch('https://ejemplo94.duckdns.org/api/subscribers', {
+          const res = await fetch(`${import.meta.env.PUBLIC_API_URL}/subscribers`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name, email }),
