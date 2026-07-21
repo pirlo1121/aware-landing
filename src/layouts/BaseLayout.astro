@@ -83,7 +83,7 @@ const { title, description } = Astro.props;
       }
       .dark-mode {
         --primary: #b6c7eb;
-        --primary-container: #1e2745;
+        --primary-container: #374676;
         --surface-tint: #b6c7eb;
         --inverse-surface: #e4e2e5;
         --background: #0c0e17;
@@ -115,7 +115,7 @@ const { title, description } = Astro.props;
         --on-error-container: #ffdad6;
         --on-background: #e4e2e5;
         --on-primary-container: rgb(255, 232, 190);
-        --secondary-fixed: #1e2745;
+        --secondary-fixed: #603d1a;
         --on-secondary-fixed: #ffb67a;
         --on-error: #1b1b1e;
         --on-primary-fixed-variant: #b6c7eb;
@@ -347,7 +347,7 @@ const { title, description } = Astro.props;
         background-color: var(--error);
         color: var(--on-error);
       }
-      .btn-danger:hover { background-color: #93000a; }
+      .btn-danger:hover { background-color: #93000a; color: #ffffff; }
       .btn-sm { padding: 0.25rem 0.75rem; font-size: 0.8rem; }
       .btn-lg { padding: 0.75rem 2rem; font-size: 1rem; border-radius: var(--radius-lg); }
       .card {
@@ -584,7 +584,7 @@ const { title, description } = Astro.props;
         color: var(--tertiary-fixed);
       }
       .newsletter-card {
-        background-color: var(--secondary-fixed);
+        background-color: #e89c3f;
         color: var(--on-secondary-fixed);
         border-radius: var(--radius-lg);
         padding: 3rem 2rem;
@@ -617,6 +617,9 @@ const { title, description } = Astro.props;
       .dark-mode .newsletter-input {
         background-color: var(--surface-container-high);
         color: var(--on-surface);
+      }
+      .dark-mode .newsletter-card {
+        background-color: #603d1a;
       }
       .back-link {
         display: inline-flex;
