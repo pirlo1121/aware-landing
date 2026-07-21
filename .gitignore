@@ -4,6 +4,5 @@ dist/
 .env
 .DS_Store
 *.local
-deploy.sh
 AWSCLIV2.pkg
 awscliv2.zip
