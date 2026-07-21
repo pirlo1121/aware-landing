@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Cancelar suscripción" description="Cancela tu suscripción al boletín de MindMirror.">
+  <div class="auth-container">
+    <div id="unsubscribe-success" style="display:none;">
+      <div class="alert alert-success" role="status" style="text-align:center;justify-content:center;flex-direction:column;padding:2rem;">
+        <span class="material-symbols-outlined" style="font-size:48px;margin-bottom:0.5rem;">check_circle</span>
+        <h3 style="margin-bottom:0.5rem;">Suscripción cancelada</h3>
+        <p>Ya no recibirás más correos de MindMirror. Si cambias de opinión, puedes volver a suscribirte cuando quieras.</p>
+        <a href="/" class="btn btn-primary" style="margin-top:1.5rem;">Volver al Inicio</a>
+      </div>
+    </div>
+
+    <div id="unsubscribe-error" style="display:none;">
+      <div class="alert alert-error" role="alert" style="text-align:center;justify-content:center;flex-direction:column;padding:2rem;">
+        <span class="material-symbols-outlined" style="font-size:48px;margin-bottom:0.5rem;">error</span>
+        <h3 style="margin-bottom:0.5rem;">No se pudo procesar tu solicitud</h3>
+        <p>El enlace de cancelación no es válido o ya expiró. Escríbenos si necesitas ayuda para darte de baja.</p>
+        <a href="/" class="btn btn-primary" style="margin-top:1.5rem;">Volver al Inicio</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const status = new URLSearchParams(window.location.search).get('status');
+      const successDiv = document.getElementById('unsubscribe-success');
+      const errorDiv = document.getElementById('unsubscribe-error');
+
+      if (status === 'success') {
+        successDiv.style.display = 'block';
+      } else {
+        errorDiv.style.display = 'block';
+      }
+    })();
+  </script>
+</BaseLayout>
