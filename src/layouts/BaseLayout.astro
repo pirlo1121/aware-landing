@@ -816,6 +816,10 @@ const { title, description } = Astro.props;
         font-size: 0.75rem;
         color: var(--on-surface-variant);
         opacity: 0.8;
+        display: flex;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        gap: 30px;
       }
       .dark-mode .footer-bottom { border-top-color: rgba(64, 66, 74, 0.2); }
       .theme-toggle {
@@ -912,8 +916,10 @@ const { title, description } = Astro.props;
             </ul>
           </div>
         </div>
+
         <div class="footer-bottom">
           &copy; {new Date().getFullYear()} MindMirror. Todos los derechos reservados.
+          <a href="https://code-musa.com" target="_blank"> @-MB21 </a>
         </div>
       </div>
     </footer>
