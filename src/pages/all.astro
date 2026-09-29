@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
+import SplitTitle from '../components/SplitTitle.astro';
 import { getPosts } from '../lib/api';
 
 const { data: posts } = await getPosts();
@@ -9,7 +10,10 @@ const { data: posts } = await getPosts();
 <BaseLayout title="Todos los Artículos" description="Explora todas las reflexiones, análisis y escritos.">
   <div class="container">
     <div class="page-header">
-      <h1 class="page-title">Todos los Artículos</h1>
+      <div>
+        <p class="kicker" data-reveal>Archivo</p>
+        <SplitTitle text="Todos los artículos" class="page-title" />
+      </div>
     </div>
 
     {posts.length === 0 ? (

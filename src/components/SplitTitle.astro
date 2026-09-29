@@ -1,0 +1,21 @@
+---
+// Título que emerge palabra por palabra al cargar (estilos .split-word en BaseLayout).
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2';
+  class?: string;
+  /** Retraso antes de la primera palabra, en ms. */
+  delay?: number;
+}
+
+const { text, as: Tag = 'h1', class: className, delay = 120 } = Astro.props;
+const words = text.trim().split(/\s+/);
+---
+
+<Tag class={className} style={`--split-delay:${delay}ms`}>
+  {words.map((word, i) => (
+    <Fragment>
+      <span class="split-word"><span style={`--i:${i}`}>{word}</span></span>{i < words.length - 1 && ' '}
+    </Fragment>
+  ))}
+</Tag>

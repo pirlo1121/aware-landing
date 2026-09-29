@@ -25,6 +25,17 @@ const { title, description } = Astro.props;
       <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=arrow_back,article,auto_stories,check_circle,close,dark_mode,error,format_quote,grid_view,groups,light_mode,lightbulb,mail,mark_email_unread,menu,person,psychology,search_off&display=block" rel="stylesheet" />
       <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
     </noscript>
+    <!-- Antes del primer pintado: marca que hay JS (para las animaciones) y aplica el tema sin parpadeo. -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) d.classList.add('dark-mode');
+        } catch (e) {}
+      })();
+    </script>
     <style is:global>
       :root {
         --primary: #031632;
@@ -80,6 +91,7 @@ const { title, description } = Astro.props;
         --shadow-low: 0px 4px 12px rgba(3, 22, 50, 0.05);
         --shadow-hover: 0px 8px 24px rgba(3, 22, 50, 0.1);
         --transition-custom: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       }
       .dark-mode {
         --primary: #b6c7eb;
@@ -133,6 +145,93 @@ const { title, description } = Astro.props;
       }
       .animate-in {
         animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+      }
+
+      /* ── Revelado al hacer scroll ──────────────────────────────
+         [data-reveal] anima el propio elemento; [data-reveal-children] anima cada hijo directo.
+         Solo se ocultan si hay JS (.js), así el contenido nunca queda invisible. */
+      /* Cortina: una máscara con borde difuminado baja y descubre el bloque en sentido de lectura. */
+      .js [data-reveal],
+      .js [data-reveal-children] > * {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+        -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 60%);
+        mask-image: linear-gradient(to bottom, #000 40%, transparent 60%);
+        -webkit-mask-size: 100% 250%;
+        mask-size: 100% 250%;
+        -webkit-mask-position: 0 100%;
+        mask-position: 0 100%;
+        transition:
+          opacity 0.9s var(--ease-out),
+          transform 1.3s var(--ease-out),
+          -webkit-mask-position 1.5s var(--ease-out),
+          mask-position 1.5s var(--ease-out);
+        transition-delay: var(--reveal-delay, 0ms);
+      }
+      .js [data-reveal].is-revealed,
+      .js [data-reveal-children] > .is-revealed {
+        opacity: 1;
+        transform: none;
+        -webkit-mask-position: 0 0;
+        mask-position: 0 0;
+      }
+      /* Al terminar se quita la máscara para no recortar sombras ni el hover de las tarjetas. */
+      .js [data-reveal].reveal-done,
+      .js [data-reveal-children] > .reveal-done {
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      /* Títulos que emergen palabra a palabra (ver SplitTitle.astro). */
+      .split-word {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: top;
+        padding: 0 0.02em 0.14em;
+        margin-bottom: -0.14em;
+      }
+      .split-word > span { display: inline-block; }
+      .js .split-word > span {
+        opacity: 0;
+        transform: translate3d(0, 105%, 0);
+        animation: word-rise 1.2s var(--ease-out) forwards;
+        animation-delay: calc(var(--i) * 65ms + var(--split-delay, 120ms));
+      }
+      @keyframes word-rise {
+        to { opacity: 1; transform: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .js [data-reveal],
+        .js [data-reveal-children] > *,
+        .js .split-word > span {
+          opacity: 1;
+          transform: none;
+          -webkit-mask-image: none;
+          mask-image: none;
+          transition: none;
+          animation: none;
+        }
+      }
+
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-family: var(--font-body);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--secondary);
+        margin-bottom: 0.9rem;
+      }
+      .kicker::before {
+        content: '';
+        width: 28px;
+        height: 1px;
+        background: currentColor;
+        opacity: 0.6;
       }
       *, *::before, *::after {
         box-sizing: border-box;
@@ -204,6 +303,8 @@ const { title, description } = Astro.props;
         border-bottom: 1px solid rgba(197, 198, 206, 0.2);
         transition: var(--transition-custom);
       }
+      header.is-scrolled { box-shadow: 0 1px 24px rgba(3, 22, 50, 0.06); }
+      .dark-mode header.is-scrolled { box-shadow: 0 1px 24px rgba(0, 0, 0, 0.35); }
       .dark-mode header {
         background-color: rgba(12, 14, 23, 0.95);
         border-bottom-color: rgba(64, 66, 74, 0.25);
@@ -226,17 +327,27 @@ const { title, description } = Astro.props;
       .nav-left { display: flex; align-items: center; gap: 2rem; }
       .nav-links { display: flex; align-items: center; gap: 1.5rem; }
       .nav-link {
+        position: relative;
         color: var(--on-surface-variant);
         font-weight: 500;
         font-size: 0.95rem;
         padding-bottom: 2px;
-        border-bottom: 2px solid transparent;
         transition: var(--transition-custom);
       }
-      .nav-link:hover, .nav-link.active {
-        color: var(--primary);
-        border-bottom-color: var(--primary);
+      .nav-link::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2px;
+        height: 1px;
+        background: var(--secondary);
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 0.5s var(--ease-out);
       }
+      .nav-link:hover, .nav-link.active { color: var(--primary); }
+      .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); transform-origin: left; }
       .nav-actions { display: flex; align-items: center; gap: 1rem; }
       .nav-desktop-only { display: none !important; }
       @media (min-width: 768px) { .nav-desktop-only { display: inline-flex !important; } }
@@ -285,6 +396,7 @@ const { title, description } = Astro.props;
           overflow-y: auto;
         }
         .nav-links.is-open { right: 0; }
+        .nav-links .nav-link::after { display: none; }
         .nav-links .nav-link {
           padding: 0.6rem 0.75rem;
           border-radius: var(--radius-sm);
@@ -364,6 +476,7 @@ const { title, description } = Astro.props;
         box-shadow: var(--shadow-hover);
         transform: translateY(-4px);
       }
+      .card-reveal { height: 100%; }
       .card-image-wrapper {
         height: 240px;
         position: relative;
@@ -373,9 +486,9 @@ const { title, description } = Astro.props;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 0.5s ease, opacity 0.4s ease;
+        transition: transform 1.2s var(--ease-out), opacity 0.4s ease;
       }
-      .card:hover .card-image { transform: scale(1.05); }
+      .card:hover .card-image { transform: scale(1.04); }
       .card-badge {
         position: absolute;
         top: 1rem;
@@ -419,7 +532,21 @@ const { title, description } = Astro.props;
         align-items: center;
         font-size: 0.75rem;
         color: var(--on-surface-variant);
+        padding-top: 1rem;
+        border-top: 1px solid var(--outline-variant);
       }
+      .card-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 1rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--secondary);
+        align-self: flex-start;
+      }
+      .card-link span { transition: transform 0.5s var(--ease-out); }
+      .card:hover .card-link span, .card-link:hover span { transform: translateX(4px); }
       .badge {
         display: inline-block;
         padding: 0.25rem 0.75rem;
@@ -486,6 +613,7 @@ const { title, description } = Astro.props;
         .hero-section { flex-direction: row; min-height: 520px; }
       }
       .hero-image-wrapper {
+        display: block;
         position: relative;
         height: 400px;
         overflow: hidden;
@@ -497,8 +625,8 @@ const { title, description } = Astro.props;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        object-position: center -60px;
-        transition: transform 0.6s ease, opacity 0.4s ease;
+        object-position: center;
+        transition: transform 1.4s var(--ease-out), opacity 0.4s ease;
       }
       .hero-image-wrapper:hover .hero-image { transform: scale(1.03); }
       .hero-image-overlay {
@@ -574,7 +702,9 @@ const { title, description } = Astro.props;
         margin: 0 auto 1.5rem;
         padding: 0 1.5rem;
         line-height: 1.5;
+        color: #e9edf6;
       }
+      .dark-mode .quote-section blockquote { color: var(--on-primary-container); }
       .quote-section cite {
         font-family: var(--font-body);
         font-size: 0.875rem;
@@ -584,7 +714,7 @@ const { title, description } = Astro.props;
         color: var(--tertiary-fixed);
       }
       .newsletter-card {
-        background-color: #e89c3f;
+        background-color: var(--secondary-fixed);
         color: var(--on-secondary-fixed);
         border-radius: var(--radius-lg);
         padding: 3rem 2rem;
@@ -690,16 +820,24 @@ const { title, description } = Astro.props;
         color: var(--on-surface);
       }
       .article-content {
-        font-family: var(--font-body);
-        font-size: 1rem;
-        line-height: 1.8;
+        font-family: var(--font-display);
+        font-size: 1.1rem;
+        line-height: 1.85;
         color: var(--on-surface);
       }
-      @media (min-width: 640px) { .article-content { font-size: 1.125rem; } }
-      .article-content p { margin-bottom: 1.5rem; color: var(--on-surface); }
+      @media (min-width: 640px) { .article-content { font-size: 1.25rem; } }
+      .article-content > p:first-child::first-letter {
+        float: left;
+        font-size: 3.6em;
+        line-height: 0.85;
+        font-weight: 700;
+        color: var(--secondary);
+        padding: 0.08em 0.1em 0 0;
+      }
+      .article-content p { margin-bottom: 1.5rem; color: var(--on-surface); font-family: var(--font-display); }
       .article-content h2, .article-content h3 { margin-top: 2.5rem; margin-bottom: 1rem; }
       .article-content blockquote {
-        border-left: 4px solid var(--secondary);
+        border-left: 2px solid var(--secondary);
         padding-left: 1.25rem;
         font-family: var(--font-display);
         font-style: italic;
@@ -983,6 +1121,45 @@ const { title, description } = Astro.props;
         navLinks?.querySelectorAll('.nav-link').forEach(function(link) {
           link.addEventListener('click', closeMobile);
         });
+
+        const header = document.querySelector('body > header');
+        const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      })();
+
+      // Revelado al hacer scroll: los elementos que entran juntos se escalonan en orden de lectura.
+      (function() {
+        const targets = [
+          ...document.querySelectorAll('[data-reveal]'),
+          ...document.querySelectorAll('[data-reveal-children] > *'),
+        ];
+        const reveal = (el) => {
+          el.classList.add('is-revealed');
+          const delay = parseFloat(el.style.getPropertyValue('--reveal-delay')) || 0;
+          setTimeout(() => el.classList.add('reveal-done'), delay + 1600);
+        };
+
+        if (!('IntersectionObserver' in window)) {
+          targets.forEach(reveal);
+          return;
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+          entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
+            .forEach((entry, i) => {
+              const el = entry.target;
+              if (!el.style.getPropertyValue('--reveal-delay')) {
+                el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 90}ms`);
+              }
+              reveal(el);
+              observer.unobserve(el);
+            });
+        }, { rootMargin: '0px 0px -8% 0px' });
+
+        targets.forEach((el) => observer.observe(el));
       })();
     </script>
   </body>

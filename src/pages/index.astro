@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
+import SplitTitle from '../components/SplitTitle.astro';
 import { getPosts } from '../lib/api';
 
 const { data: posts } = await getPosts();
@@ -16,13 +17,14 @@ const heroDate = featured
   : '';
 ---
 
-<BaseLayout title="Reflections & Insights" description="Explorations of the human condition, psychology, and philosophy.">
+<BaseLayout title="Reflexiones y hallazgos" description="Exploraciones de la condición humana, la psicología y la filosofía.">
   <div class="container">
     <div class="page-header">
       <div>
-        <h1 class="page-title">Reflections & Insights</h1>
-        <p style="font-size:1rem;color:var(--on-surface-variant);margin-top:0.25rem;">
-          Explorations of the human condition, psychology, and philosophy.
+        <p class="kicker" data-reveal>Ensayos · Psicología · Filosofía</p>
+        <SplitTitle text="Reflexiones y hallazgos" class="page-title" />
+        <p style="font-size:1rem;color:var(--on-surface-variant);margin-top:0.25rem;--reveal-delay:350ms;" data-reveal>
+          Exploraciones de la condición humana, la psicología y la filosofía.
         </p>
       </div>
     </div>
@@ -36,7 +38,7 @@ const heroDate = featured
     )}
 
     {featured && (
-      <section class="hero-section animate-in">
+      <section class="hero-section" data-reveal style="--reveal-delay:450ms">
         <a href={heroHref} class="hero-image-wrapper">
           {featured.coverImage && (
             <Image
@@ -77,8 +79,9 @@ const heroDate = featured
 
     {latest.length > 0 && (
       <div>
-        <div style="margin-bottom:2rem;border-bottom:1px solid rgba(197,198,206,0.2);padding-bottom:1rem;">
-          <h2 style="font-family:var(--font-display);font-size:1.75rem;color:var(--primary);">Últimos Artículos</h2>
+        <div style="margin-bottom:2rem;border-bottom:1px solid var(--outline-variant);padding-bottom:1rem;" data-reveal>
+          <p class="kicker">Nuevas lecturas</p>
+          <h2 style="font-family:var(--font-display);font-size:1.75rem;color:var(--primary);">Últimos artículos</h2>
         </div>
         <div class="grid-bento section-gap">
           {latest.map((post) => <PostCard post={post} />)}
@@ -87,7 +90,7 @@ const heroDate = featured
     )}
 
     {hasMore && (
-      <div style="text-align:center;margin:2.5rem;">
+      <div style="text-align:center;margin:2.5rem;" data-reveal>
         <a href="/all/" class="btn btn-dark btn-lg">
           <span class="material-symbols-outlined">grid_view</span> Ver todos los artículos
         </a>
@@ -95,19 +98,19 @@ const heroDate = featured
     )}
 
     <section class="quote-section section-gap">
-      <span class="material-symbols-outlined" style="font-size:48px;color:var(--tertiary-fixed);margin-bottom:1.5rem;display:block;">format_quote</span>
-      <blockquote>"La vida no examinada no vale la pena ser vivida. Conócete a ti mismo y descubrirás el universo y a los dioses."</blockquote>
-      <cite>— Sócrates</cite>
+      <span class="material-symbols-outlined" style="font-size:48px;color:var(--tertiary-fixed);margin-bottom:1.5rem;display:block;" data-reveal>format_quote</span>
+      <blockquote data-reveal>"La vida no examinada no vale la pena ser vivida. Conócete a ti mismo y descubrirás el universo y a los dioses."</blockquote>
+      <cite data-reveal style="display:block;">— Sócrates</cite>
     </section>
 
     <section class="newsletter-card section-gap">
-      <div class="newsletter-info">
+      <div class="newsletter-info" data-reveal>
         <h2>Profundidad en tu bandeja de entrada.</h2>
         <p style="font-size:1rem;color:var(--on-secondary-fixed);opacity:0.85;">
           Únete a nuestra comunidad de lectores y recibe semanalmente nuestras reflexiones sobre psicología y significado. Sin ruido, solo ideas puras.
         </p>
       </div>
-      <div class="newsletter-form-wrapper">
+      <div class="newsletter-form-wrapper" data-reveal>
         <a href="/subscribe/" class="btn btn-dark btn-lg" style="width:100%;display:flex;align-items:center;justify-content:center;gap:0.5rem;">
           <span class="material-symbols-outlined">mail</span> Suscribirse al boletín
         </a>
